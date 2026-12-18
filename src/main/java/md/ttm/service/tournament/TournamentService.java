@@ -1718,6 +1718,46 @@ public class TournamentService {
         tournament.setKnockoutType(knockoutType);
     }
 
+    /**
+     * Modifică premiile unui turneu în desfășurare: turneu comercial sau nu, taxa, numărul de câștigători și
+     * finalele cu taxa returnată. Sumele se recalculează la afișare, din participanții și clasamentele de acum.
+     */
+    @PreAuthorize("hasAnyRole('ADMIN', 'TOURNAMENT_MANAGER')")
+    @Transactional
+    public void updatePrizes(Long tournamentId, PrizeSettings settings) {
+        Tournament tournament = requireTournament(tournamentId);
+        if (tournament.getStatus() != TournamentStatus.IN_PROGRESS) {
+            throw new BusinessException("Premiile se pot modifica doar la un turneu în desfășurare");
+        }
+        Integer winners = null;
+        BigDecimal fee = null;
+        if (settings.commercial()) {
+            winners = settings.winnersCount();
+            if (winners == null || winners < 1 || winners > 3) {
+                throw new BusinessException("Alegeți numărul de câștigători (1, 2 sau 3)");
+            }
+            if (settings.entryFee() == null || settings.entryFee().signum() <= 0) {
+                throw new BusinessException("Introduceți taxa de participare");
+            }
+            fee = settings.entryFee().setScale(2, RoundingMode.HALF_UP);
+        }
+        List<TournamentGroup> finals = groupRepository.findByTournamentIdOrderByStageAscPositionAsc(tournamentId).stream()
+                .filter(TournamentGroup::isFinal)
+                .toList();
+        int finalCount = finals.size();
+        if (settings.commercial() && settings.feeRefundFinals().stream().anyMatch(f -> f < 2 || f > finalCount)) {
+            throw new BusinessException("Taxa se poate returna doar câștigătorilor finalelor 2–{0}", Math.max(2, finalCount));
+        }
+        tournament.setCommercial(settings.commercial());
+        tournament.setWinnersCount(winners);
+        tournament.setEntryFee(fee);
+        tournamentRepository.save(tournament);
+        for (TournamentGroup group : finals) {
+            group.setFeeRefund(settings.commercial() && settings.feeRefundFinals().contains(group.getPosition()));
+            groupRepository.save(group);
+        }
+    }
+
     private Tournament requireTournament(Long tournamentId) {
         return tournamentRepository.findById(tournamentId)
                 .orElseThrow(() -> new BusinessException("Turneul nu mai există"));

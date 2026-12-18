@@ -181,6 +181,17 @@ public class TournamentView extends VerticalLayout implements HasUrlParameter<Lo
                 finish.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
                 titleRow.add(finish);
             }
+            if (t.getStatus() == TournamentStatus.IN_PROGRESS) {
+                Button prizes = new Button(Tr.t("Editează premiile"), VaadinIcon.COINS.create(), e ->
+                        new EditPrizesDialog(t, details.participants().size(), details.finals(), t.isGroupsFormat(),
+                                settings -> {
+                                    tournamentService.updatePrizes(tournamentId, settings);
+                                    Notifications.success(Tr.t("Premiile au fost actualizate"));
+                                    refresh();
+                                }).open());
+                prizes.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+                titleRow.add(prizes);
+            }
             if (testTools.enabled() && t.getStatus() == TournamentStatus.IN_PROGRESS) {
                 Button fill = new Button(Tr.t("Completează rezultatele (test)"), VaadinIcon.MAGIC.create(),
                         e -> confirmFillResults());

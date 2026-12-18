@@ -424,6 +424,11 @@ await check('admin: finalele după începerea etapei 2', async () => {
   if (!page.url().includes('etapa=2')) throw new Error('după pornire adresa trebuia să indice etapa 2: ' + page.url());
   await expectText(page, 'meciuri sunt preluate din etapa 1');
   await expectNoText(page, 'Completează rezultatele (test)'); // uneltele de test lipsesc în afara aplicației de test
+  // premiile se pot modifica și în timpul turneului
+  await page.getByRole('button', { name: 'Editează premiile' }).click();
+  await expectText(page, 'Sumele se recalculează din participanții de acum');
+  await shot(page, '31c-admin-editeaza-premiile');
+  await page.getByRole('button', { name: 'Anulează' }).click();
   await shot(page, '31-admin-finale');
 });
 await check('admin: editarea unei finale', async () => {

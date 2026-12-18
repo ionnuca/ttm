@@ -1,4 +1,10 @@
 {
+  "Editează premiile": "Edit prizes",
+  "Premiile au fost actualizate": "Prizes updated",
+  "Sumele se recalculează din participanții de acum; câștigătorii se stabilesc la încheierea turneului.": "Amounts are recalculated from the current participants; winners are decided when the tournament finishes.",
+  "câștigătorul F{0}": "the winner of F{0}",
+  "Premiile se pot modifica doar la un turneu în desfășurare": "Prizes can be changed only for a tournament in progress",
+  "Taxa se poate returna doar câștigătorilor finalelor 2–{0}": "The fee can be refunded only to the winners of finals 2–{0}",
   "media {0}": "average {0}",
   "Completează rezultatele (test)": "Fill in results (test)",
   "Doar în aplicația de test: rezultate aleatorii pentru toate meciurile fără rezultat": "Test app only: random results for all matches without a result",
